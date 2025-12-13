@@ -53,25 +53,30 @@ export default function HeroSection() {
   }, [currentVariantIndex, handleVariantChange]);
   
   return (
-    <section className="relative w-full h-screen">
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
-        <video
-          ref={videoRef}
-          className="absolute top-0 left-0 w-full h-full object-cover"
-          preload="auto"
-          playsInline
-          muted
-          autoPlay
-          loop
-        />
-        <div className="absolute inset-0 bg-black/30" />
-        
-        <div className="relative z-10 h-full container mx-auto px-4 sm:px-6 lg:px-8 flex items-center">
-          <div className="absolute left-4 sm:left-6 lg:left-8 w-full max-w-lg text-white transition-opacity duration-300" style={{ opacity: textOpacity }}>
-            <h1 className="font-headline font-black text-8xl md:text-9xl uppercase tracking-tighter">
+    <section className="relative w-full md:h-screen">
+      <div className="relative md:sticky md:top-0 md:h-screen w-full overflow-hidden">
+        <div className="relative w-full h-[60vh] md:absolute md:inset-0 md:h-full">
+          <video
+            ref={videoRef}
+            className="absolute inset-0 w-full h-full object-cover"
+            preload="auto"
+            playsInline
+            muted
+            autoPlay
+            loop
+          />
+          <div className="absolute inset-0 bg-black/30" />
+        </div>
+
+        <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 flex md:items-center py-8 md:py-0 md:h-full">
+          <div
+            className="w-full max-w-lg text-white transition-opacity duration-300 md:absolute md:left-4 md:sm:left-6 md:lg:left-8"
+            style={{ opacity: textOpacity }}
+          >
+            <h1 className="font-headline font-black text-5xl sm:text-6xl md:text-9xl uppercase tracking-tighter">
               {activeVariant.name}
             </h1>
-            <h2 className="font-headline font-bold text-6xl md:text-7xl uppercase text-gray-300 -mt-4">
+            <h2 className="font-headline font-bold text-4xl sm:text-5xl md:text-7xl uppercase text-gray-300 -mt-2 md:-mt-4">
               {activeVariant.subtitle}
             </h2>
             <p className="mt-6 max-w-md text-base text-gray-200">
@@ -87,7 +92,7 @@ export default function HeroSection() {
             </div>
           </div>
 
-          <div className="absolute right-8 top-1/2 -translate-y-1/2 flex items-center space-x-6 text-white">
+          <div className="hidden md:flex absolute right-8 top-1/2 -translate-y-1/2 items-center space-x-6 text-white">
             <div className="text-right">
               <p className="font-mono text-7xl font-bold transition-opacity duration-300" style={{opacity: textOpacity}}>
                 {`0${currentVariantIndex + 1}`}
@@ -112,7 +117,7 @@ export default function HeroSection() {
             </div>
           </div>
 
-          <div className="absolute bottom-8 left-1/2 -translate-x-1/2">
+          <div className="hidden md:block absolute bottom-8 left-1/2 -translate-x-1/2">
             <SocialIcons iconProps={{ className: 'w-5 h-5' }} />
           </div>
         </div>
