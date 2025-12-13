@@ -18,7 +18,7 @@ const FooterContent = () => {
         <SocialIcons />
       </div>
       <p className="text-sm">
-        {`© ${year} Perła - Browary Lubelskie S.A. Wszelkie prawa zastrzeżone.`}
+        {`© ${year} Andrzej Mich. Wszystkie prawa zabronione i strona.`}
       </p>
       <p className="text-xs mt-2">
         Pij odpowiedzialnie. Zawartość przeznaczona tylko dla osób pełnoletnich.

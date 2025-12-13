@@ -4,7 +4,6 @@ const nextConfig: NextConfig = {
   /* config options here */
   typescript: {
     ignoreBuildErrors: true,
-    suppressHydrationWarning: true,
   },
   eslint: {
     ignoreDuringBuilds: true,
