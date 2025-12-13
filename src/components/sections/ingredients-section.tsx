@@ -3,7 +3,7 @@ import { CheckCircle2 } from 'lucide-react';
 
 export default function IngredientsSection() {
   return (
-    <section id="ingredients" className="relative py-20 sm:py-28 overflow-hidden">
+    <section id="ingredients" className="relative py-20 sm:py-28 overflow-hidden min-h-[100svh]">
       <video
         className="absolute inset-0 w-full h-full object-cover pointer-events-none"
         preload="metadata"

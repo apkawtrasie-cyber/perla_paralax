@@ -53,7 +53,7 @@ export default function HeroSection() {
   }, [currentVariantIndex, handleVariantChange]);
   
   return (
-    <section className="relative w-full md:h-screen">
+    <section className="relative w-full md:h-screen min-h-[100svh]">
       <div className="relative md:sticky md:top-0 md:h-screen w-full overflow-hidden">
         <div className="relative w-full h-[100svh] md:absolute md:inset-0 md:h-full">
           <video

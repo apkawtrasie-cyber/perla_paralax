@@ -20,7 +20,7 @@ function Rating({ rating }: { rating: number }) {
 
 export default function ReviewsSection() {
   return (
-    <section id="reviews" className="py-20 sm:py-28 bg-black">
+    <section id="reviews" className="py-20 sm:py-28 bg-black min-h-[100svh]">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12">
           <h2 className="font-headline text-5xl font-bold text-primary">

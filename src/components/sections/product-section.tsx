@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function ProductSection() {
   return (
-    <section id="product" className="relative py-20 sm:py-28 overflow-hidden">
+    <section id="product" className="relative py-20 sm:py-28 overflow-hidden min-h-[100svh]">
       <video
         className="absolute inset-0 w-full h-full object-cover pointer-events-none"
         preload="metadata"

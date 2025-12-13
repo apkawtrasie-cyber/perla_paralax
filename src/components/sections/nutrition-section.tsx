@@ -3,7 +3,7 @@ import { Separator } from '@/components/ui/separator';
 
 export default function NutritionSection() {
   return (
-    <section id="nutrition" className="py-20 sm:py-28 bg-card">
+    <section id="nutrition" className="py-20 sm:py-28 bg-card min-h-[100svh]">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-md mx-auto">
           <div className="border-4 border-primary p-4 sm:p-6 bg-background rounded-lg">
