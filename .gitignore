@@ -46,9 +46,8 @@ next-env.d.ts
 
 # Large video files and frames
 public/videos/*.zip
-public/videos/*.mp4
 public/videos/perla-chmiel-frames/
-public/videos/perla-miod-frames/*.png
+public/videos/perla-miod-frames/
 
 # firebase
 firebase-debug.log
