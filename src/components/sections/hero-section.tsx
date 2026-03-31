@@ -10,9 +10,114 @@ export default function HeroSection() {
   const [currentVariantIndex, setCurrentVariantIndex] = useState(0);
   const [isSwitching, setIsSwitching] = useState(false);
   const [textOpacity, setTextOpacity] = useState(1);
+  const [scrollY, setScrollY] = useState(0);
+  const [isVideoLoaded, setIsVideoLoaded] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const isAutoPlayingRef = useRef(true);
   
   const activeVariant = drinkVariants[currentVariantIndex];
+  
+  // Wideo zamiast klatek - znacznie lepsza wydajność i mniejsze zużycie pamięci
+  const videoSrc = currentVariantIndex === 0 
+    ? '/videos/perla-chmielowa.mp4' 
+    : '/videos/perla-miodowa.mp4';
+
+  useEffect(() => {
+    setIsVideoLoaded(false);
+    isAutoPlayingRef.current = true; // Reset autoplay przy zmianie wariantu
+    if (videoRef.current) {
+      videoRef.current.load();
+    }
+  }, [videoSrc]);
+
+  // Autoplay po załadowaniu i przy powrocie do zakładki
+  useEffect(() => {
+    const startAutoplay = () => {
+      if (videoRef.current && isVideoLoaded) {
+        isAutoPlayingRef.current = true;
+        videoRef.current.currentTime = 0; // Start od początku
+        const playPromise = videoRef.current.play();
+        
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {
+            isAutoPlayingRef.current = false;
+          });
+        }
+
+        const timeoutId = setTimeout(() => {
+          if (isAutoPlayingRef.current && videoRef.current) {
+            isAutoPlayingRef.current = false;
+            videoRef.current.pause();
+            window.dispatchEvent(new Event('scroll'));
+          }
+        }, 6000);
+
+        return timeoutId;
+      }
+    };
+
+    // Odtwarzaj przy załadowaniu
+    const timeoutId = startAutoplay();
+
+    // Obsługa powrotu do zakładki
+    const handleVisibilityChange = () => {
+      if (!document.hidden && window.scrollY < 100) {
+        // Użytkownik wrócił do zakładki i jest na górze strony
+        startAutoplay();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [isVideoLoaded]);
+
+  // Handle scroll for parallax and video control
+  useEffect(() => {
+    let ticking = false;
+
+    const handleScroll = () => {
+      if (!sectionRef.current) return;
+      
+      const rect = sectionRef.current.getBoundingClientRect();
+      const scrollProgress = Math.max(0, -rect.top);
+      setScrollY(scrollProgress);
+
+      // Jeśli użytkownik zacznie scrollować, natychmiast przerywamy autoplay
+      if (scrollProgress > 0 && isAutoPlayingRef.current) {
+        isAutoPlayingRef.current = false;
+        if (videoRef.current) {
+          videoRef.current.pause();
+        }
+      }
+
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          if (videoRef.current && isVideoLoaded && !isNaN(videoRef.current.duration)) {
+            // Szybszy obrót: 400px przewinięcia = pełny obrót puszki
+            const scrollDistanceForFullRotation = 400;
+            let scrollFraction = scrollProgress / scrollDistanceForFullRotation;
+            
+            // Ograniczamy ułamek do zakresu 0 - 1
+            scrollFraction = Math.max(0, Math.min(1, scrollFraction));
+            
+            videoRef.current.currentTime = scrollFraction * videoRef.current.duration;
+          }
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isVideoLoaded]);
 
   const handleVariantChange = useCallback((newIndex: number) => {
     if (isSwitching || newIndex === currentVariantIndex) return;
@@ -27,21 +132,6 @@ export default function HeroSection() {
     }, 400); 
   }, [isSwitching, currentVariantIndex]);
 
-  useEffect(() => {
-    const video = videoRef.current;
-    if (video) {
-      video.src = activeVariant.videoSrc;
-      const playPromise = video.play();
-      if (playPromise !== undefined) {
-        playPromise.catch(error => {
-          // Auto-play was prevented
-          console.error("Video play failed:", error);
-        });
-      }
-    }
-  }, [currentVariantIndex, activeVariant.videoSrc]);
-
-
   const nextVariant = useCallback(() => {
     const newIndex = (currentVariantIndex + 1) % drinkVariants.length;
     handleVariantChange(newIndex);
@@ -52,22 +142,51 @@ export default function HeroSection() {
     handleVariantChange(newIndex);
   }, [currentVariantIndex, handleVariantChange]);
   
+  const parallaxOffset = scrollY * 0.5;
+  const scale = 1 + (scrollY * 0.0003);
+  const opacity = Math.max(0, 1 - (scrollY * 0.002));
+
   return (
-    <section className="relative w-full md:h-screen min-h-[100svh]">
-      <div className="relative md:sticky md:top-0 md:h-screen w-full overflow-hidden">
-        <div className="relative w-full h-[100svh] md:absolute md:inset-0 md:h-full">
+    <section ref={sectionRef} className="relative w-full h-[200vh]"> {/* Zwiększono wysokość sekcji by umożliwić przewijanie! */}
+      <div className="sticky top-0 h-screen w-full overflow-hidden">
+        <div className="relative w-full h-full bg-[#3a1a08]">
+          {/* Background color for visual consistency */}
+          <div className="absolute inset-0 bg-gradient-to-br from-[#4a240d] via-[#2d1104] to-[#1a0802]" />
+          
+          {/* Scroll-controlled video */}
           <video
             ref={videoRef}
+            src={videoSrc}
             className="absolute inset-0 w-full h-full object-cover"
+            style={{
+              transform: `translateY(${parallaxOffset}px) scale(${scale})`,
+              opacity: isVideoLoaded ? opacity : 0,
+              transition: 'transform 0.1s ease-out, opacity 0.5s ease-in-out'
+            }}
             preload="auto"
-            playsInline
-            muted
             autoPlay
-            loop
+            muted
+            playsInline
+            onLoadedData={() => setIsVideoLoaded(true)}
+            onCanPlay={() => setIsVideoLoaded(true)}
           />
-          <div className="absolute inset-0 bg-black/30" />
+          
+          {/* Loading indicator */}
+          {!isVideoLoaded && (
+            <div className="absolute inset-0 flex items-center justify-center bg-black/40 z-10">
+              <Loader2 className="w-12 h-12 animate-spin text-white" />
+            </div>
+          )}
+          
+          <div 
+            className="absolute inset-0 bg-black/30 pointer-events-none"
+            style={{
+              opacity: Math.min(0.8, 0.3 + (scrollY * 0.001))
+            }}
+          />
 
-          <div className="md:hidden absolute inset-x-0 bottom-6 flex items-center justify-between px-4 text-white">
+          {/* Controls - Mobile */}
+          <div className="md:hidden absolute inset-x-0 bottom-6 flex items-center justify-between px-4 text-white z-20">
             <button
               onClick={prevVariant}
               disabled={isSwitching}
@@ -90,6 +209,7 @@ export default function HeroSection() {
           </div>
         </div>
 
+        {/* Content */}
         <div className="relative z-10 container mx-auto px-4 sm:px-6 lg:px-8 flex md:items-center py-8 md:py-0 md:h-full">
           <div
             className="w-full max-w-lg text-white transition-opacity duration-300 md:absolute md:left-4 md:sm:left-6 md:lg:left-8"
@@ -114,6 +234,7 @@ export default function HeroSection() {
             </div>
           </div>
 
+          {/* Controls - Desktop */}
           <div className="hidden md:flex absolute right-8 top-1/2 -translate-y-1/2 items-center space-x-6 text-white">
             <div className="text-right">
               <p className="font-mono text-7xl font-bold transition-opacity duration-300" style={{opacity: textOpacity}}>
